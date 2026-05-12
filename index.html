@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>睡眠周期计算器 - Sleep Cycle Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0a0e27;
+            --bg-card: #131840;
+            --bg-input: #1a1f50;
+            --accent: #6366f1;
+            --accent-glow: #818cf8;
+            --text-primary: #e2e8f0;
+            --text-secondary: #94a3b8;
+            --success: #34d399;
+            --warning: #fbbf24;
+            --danger: #f87171;
+            --border: #1e2456;
+            --optimal: #818cf8;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle var(--duration) ease-in-out infinite;
+            animation-delay: var(--delay);
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.5); }
+        }
+
+        .moon {
+            position: fixed;
+            top: 60px;
+            right: 80px;
+            width: 80px;
+            height: 80px;
+            background: radial-gradient(circle at 30% 30%, #fef3c7, #fde68a);
+            border-radius: 50%;
+            box-shadow: 0 0 60px rgba(253, 230, 138, 0.3), 0 0 100px rgba(253, 230, 138, 0.1);
+            z-index: 0;
+            animation: moonGlow 3s ease-in-out infinite;
+        }
+
+        @keyframes moonGlow {
+            0%, 100% { box-shadow: 0 0 60px rgba(253, 230, 138, 0.3), 0 0 100px rgba(253, 230, 138, 0.1); }
+            50% { box-shadow: 0 0 80px rgba(253, 230, 138, 0.4), 0 0 140px rgba(253, 230, 138, 0.15); }
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #818cf8, #c084fc, #f9a8d4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+
+        header p {
+            color: var(--text-secondary);
+            font-size: 1.05rem;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 4px;
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 5px;
+            margin-bottom: 30px;
+            border: 1px solid var(--border);
+        }
+
+        .tab {
+            flex: 1;
+            padding: 14px 20px;
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 600;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        .tab.active {
+            background: var(--accent);
+            color: white;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+        }
+
+        .tab:hover:not(.active) {
+            color: var(--text-primary);
+            background: rgba(99, 102, 241, 0.1);
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 35px;
+            border: 1px solid var(--border);
+            margin-bottom: 24px;
+            backdrop-filter: blur(10px);
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-title .icon {
+            font-size: 1.5rem;
+        }
+
+        .input-row {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .input-group label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .input-group input[type="time"] {
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            padding: 14px 18px;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            outline: none;
+            width: 160px;
+        }
+
+        .input-group input[type="time"]:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+        }
+
+        .btn-calculate {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 14px 30px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            align-self: flex-end;
+        }
+
+        .btn-calculate:hover {
+            background: var(--accent-glow);
+            box-shadow: 0 4px 20px rgba(99, 102, 241, 0.5);
+            transform: translateY(-2px);
+        }
+
+        .btn-now {
+            background: transparent;
+            color: var(--accent-glow);
+            border: 2px solid var(--accent);
+            padding: 10px 20px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        .btn-now:hover {
+            background: var(--accent);
+            color: white;
+        }
+
+        .results {
+            margin-top: 30px;
+        }
+
+        .result-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 12px;
+        }
+
+        .result-item {
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 18px;
+            text-align: center;
+            transition: all 0.3s;
+            cursor: default;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .result-item.recommended {
+            border-color: var(--optimal);
+            box-shadow: 0 0 25px rgba(99, 102, 241, 0.2);
+        }
+
+        .result-item.recommended::before {
+            content: '推荐';
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: var(--optimal);
+            color: white;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 700;
+        }
+
+        .result-time {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: white;
+            display: block;
+        }
+
+        .result-info {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-top: 6px;
+            display: block;
+        }
+
+        .cycle-info {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 25px;
+            padding-top: 25px;
+            border-top: 1px solid var(--border);
+        }
+
+        .cycle-stat {
+            text-align: center;
+        }
+
+        .cycle-stat .value {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--accent-glow);
+            display: block;
+        }
+
+        .cycle-stat .label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        .sleep-timeline {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0;
+            margin: 25px 0;
+            flex-wrap: wrap;
+        }
+
+        .cycle-block {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 0.85rem;
+            position: relative;
+            color: white;
+        }
+
+        .cycle-block.deep {
+            background: linear-gradient(135deg, #4f46e5, #6366f1);
+        }
+
+        .cycle-block.rem {
+            background: linear-gradient(135deg, #a855f7, #c084fc);
+        }
+
+        .cycle-block.light {
+            background: linear-gradient(135deg, #3b82f6, #60a5fa);
+        }
+
+        .cycle-connector {
+            width: 20px;
+            height: 3px;
+            background: var(--accent);
+            opacity: 0.5;
+        }
+
+        .tips-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .tip-card {
+            background: var(--bg-input);
+            border-radius: 14px;
+            padding: 18px;
+            border: 1px solid var(--border);
+            transition: all 0.3s;
+        }
+
+        .tip-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-3px);
+        }
+
+        .tip-icon {
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+        }
+
+        .tip-title {
+            font-weight: 700;
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+            color: white;
+        }
+
+        .tip-text {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        .info-banner {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.15), rgba(168, 85, 247, 0.15));
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 14px;
+            padding: 18px 22px;
+            margin-top: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .info-banner .emoji {
+            font-size: 1.6rem;
+            flex-shrink: 0;
+        }
+
+        .sleep-quality {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .quality-bar {
+            flex: 1;
+            min-width: 120px;
+            background: var(--bg-input);
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+            border: 1px solid var(--border);
+        }
+
+        .quality-bar .bar-value {
+            font-size: 1.3rem;
+            font-weight: 800;
+            display: block;
+        }
+
+        .quality-bar .bar-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            display: block;
+            margin-top: 4px;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        @media (max-width: 640px) {
+            header h1 { font-size: 1.8rem; }
+            .input-row { flex-direction: column; align-items: stretch; }
+            .input-group input[type="time"] { width: 100%; }
+            .tabs { flex-direction: column; }
+            .result-list { grid-template-columns: 1fr; }
+            .moon { width: 50px; height: 50px; top: 30px; right: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="stars" id="stars"></div>
+    <div class="moon"></div>
+
+    <div class="container">
+        <header>
+            <h1>睡眠周期计算器</h1>
+            <p>基于 90 分钟睡眠周期，帮你找到最佳入睡和起床时间</p>
+        </header>
+
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('bedtime')">💤 我几点睡？</button>
+            <button class="tab" onclick="switchTab('wakeup')">⏰ 我几点起？</button>
+        </div>
+
+        <!-- Bedtime Calculator -->
+        <div class="card" id="tab-bedtime">
+            <div class="card-title">
+                <span class="icon">🌙</span> 我想在...起床，应该几点入睡？
+            </div>
+            <div class="input-row">
+                <div class="input-group">
+                    <label>起床时间</label>
+                    <input type="time" id="wakeup-time" value="07:00">
+                </div>
+                <button class="btn-calculate" onclick="calculateBedtime()">计算就寝时间</button>
+            </div>
+            <div class="results" id="bedtime-results"></div>
+        </div>
+
+        <!-- Wakeup Calculator -->
+        <div class="card" id="tab-wakeup" style="display: none;">
+            <div class="card-title">
+                <span class="icon">⏰</span> 如果我...入睡，应该几点起床？
+            </div>
+            <div class="input-row">
+                <div class="input-group">
+                    <label>入睡时间</label>
+                    <input type="time" id="bedtime-input" value="23:00">
+                </div>
+                <button class="btn-now" onclick="setNow('bedtime-input')">🕐 现在</button>
+                <button class="btn-calculate" onclick="calculateWakeup()">计算起床时间</button>
+            </div>
+            <div class="results" id="wakeup-results"></div>
+        </div>
+
+        <!-- Sleep Cycles Visualization -->
+        <div class="card">
+            <div class="card-title">
+                <span class="icon">📊</span> 睡眠周期与质量
+            </div>
+            <div class="sleep-quality">
+                <div class="quality-bar">
+                    <span class="bar-value" style="color: var(--success);">90分钟</span>
+                    <span class="bar-label">单个睡眠周期</span>
+                </div>
+                <div class="quality-bar">
+                    <span class="bar-value" style="color: var(--accent-glow);">5-6个</span>
+                    <span class="bar-label">推荐周期数</span>
+                </div>
+                <div class="quality-bar">
+                    <span class="bar-value" style="color: #c084fc;">15分钟</span>
+                    <span class="bar-label">平均入睡时间</span>
+                </div>
+                <div class="quality-bar">
+                    <span class="bar-value" style="color: var(--warning);">7.5h / 9h</span>
+                    <span class="bar-label">推荐总睡眠</span>
+                </div>
+            </div>
+
+            <div class="sleep-timeline" style="margin-top: 25px;">
+                <div class="cycle-block deep">浅</div>
+                <div class="cycle-connector"></div>
+                <div class="cycle-block deep">深</div>
+                <div class="cycle-connector"></div>
+                <div class="cycle-block rem">REM</div>
+                <div class="cycle-connector"></div>
+                <div class="cycle-block deep">深</div>
+                <div class="cycle-connector"></div>
+                <div class="cycle-block rem">REM</div>
+                <div class="cycle-connector"></div>
+                <div class="cycle-block light">浅</div>
+            </div>
+            <div style="text-align: center; color: var(--text-secondary); font-size: 0.8rem; margin-top: 8px;">
+                周期 1 &nbsp;&nbsp;&nbsp; 周期 2 &nbsp;&nbsp;&nbsp; 周期 3 &nbsp;&nbsp;&nbsp; 周期 4 &nbsp;&nbsp;&nbsp; 周期 5（自然醒）
+            </div>
+
+            <div class="info-banner">
+                <span class="emoji">💡</span>
+                在一轮睡眠周期的末尾（REM 阶段）醒来，人会感觉最清醒、最精神。如果在深睡眠阶段被叫醒，会感到昏沉不适。本计算器帮你找到最佳醒来时机。
+            </div>
+        </div>
+
+        <!-- Tips -->
+        <div class="card">
+            <div class="card-title">
+                <span class="icon">🌟</span> 改善睡眠小贴士
+            </div>
+            <div class="tips-grid">
+                <div class="tip-card">
+                    <div class="tip-icon">📱</div>
+                    <div class="tip-title">减少蓝光</div>
+                    <div class="tip-text">睡前1小时远离手机和电脑屏幕，帮助褪黑素分泌。</div>
+                </div>
+                <div class="tip-card">
+                    <div class="tip-icon">🌡️</div>
+                    <div class="tip-title">适宜温度</div>
+                    <div class="tip-text">保持卧室 18-22°C，凉爽环境更易入睡。</div>
+                </div>
+                <div class="tip-card">
+                    <div class="tip-icon">☕</div>
+                    <div class="tip-title">避免咖啡因</div>
+                    <div class="tip-text">下午2点后不再摄入咖啡因，确保夜晚顺利入睡。</div>
+                </div>
+                <div class="tip-card">
+                    <div class="tip-icon">🏃</div>
+                    <div class="tip-title">规律运动</div>
+                    <div class="tip-text">每天适度运动，但睡前3小时内避免剧烈运动。</div>
+                </div>
+                <div class="tip-card">
+                    <div class="tip-icon">🧘</div>
+                    <div class="tip-title">放松仪式</div>
+                    <div class="tip-text">睡前冥想、深呼吸或阅读，帮助身心过渡到睡眠状态。</div>
+                </div>
+                <div class="tip-card">
+                    <div class="tip-icon">⏰</div>
+                    <div class="tip-title">固定作息</div>
+                    <div class="tip-text">每天同一时间入睡和起床，稳定生物钟节律。</div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>基于 90 分钟睡眠周期理论 | 仅供参考，个体差异可能不同</p>
+            <p style="margin-top: 5px; opacity: 0.6;">Sleep better, live better ✨</p>
+        </footer>
+    </div>
+
+    <script>
+        const SLEEP_CYCLE = 90;
+        const FALL_ASLEEP_TIME = 15;
+
+        function generateStars() {
+            const container = document.getElementById('stars');
+            for (let i = 0; i < 80; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.width = (Math.random() * 2.5 + 1) + 'px';
+                star.style.height = star.style.width;
+                star.style.setProperty('--duration', (Math.random() * 3 + 2) + 's');
+                star.style.setProperty('--delay', Math.random() * 5 + 's');
+                container.appendChild(star);
+            }
+        }
+        generateStars();
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.getElementById('tab-bedtime').style.display = tab === 'bedtime' ? 'block' : 'none';
+            document.getElementById('tab-wakeup').style.display = tab === 'wakeup' ? 'block' : 'none';
+            document.querySelectorAll('.tab')[tab === 'bedtime' ? 0 : 1].classList.add('active');
+        }
+
+        function setNow(inputId) {
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            document.getElementById(inputId).value = `${hours}:${minutes}`;
+        }
+
+        function timeToMinutes(timeStr) {
+            const [h, m] = timeStr.split(':').map(Number);
+            return h * 60 + m;
+        }
+
+        function minutesToTime(minutes) {
+            let mins = ((minutes % 1440) + 1440) % 1440;
+            const h = Math.floor(mins / 60);
+            const m = mins % 60;
+            return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+        }
+
+        function formatTimeLabel(minutes) {
+            const time = minutesToTime(minutes);
+            const tomorrow = minutes >= 1440;
+            const dayLabel = tomorrow ? ' (次日)' : '';
+            return time + dayLabel;
+        }
+
+        function calculateBedtime() {
+            const wakeupTime = document.getElementById('wakeup-time').value;
+            const wakeupMinutes = timeToMinutes(wakeupTime);
+            const container = document.getElementById('bedtime-results');
+
+            const cycles = [3, 4, 5, 6];
+            let html = '<div class="result-list">';
+
+            cycles.forEach((cycleCount, index) => {
+                const totalSleep = cycleCount * SLEEP_CYCLE + FALL_ASLEEP_TIME;
+                const bedtimeMinutes = wakeupMinutes - totalSleep;
+                const bedtime = formatTimeLabel(bedtimeMinutes);
+                const sleepHours = (cycleCount * SLEEP_CYCLE / 60).toFixed(1);
+                const isRecommended = cycleCount === 5 || cycleCount === 4;
+
+                html += `
+                    <div class="result-item ${isRecommended ? 'recommended' : ''}">
+                        <span class="result-time">${bedtime}</span>
+                        <span class="result-info">
+                            ${cycleCount} 个周期 · ${sleepHours} 小时睡眠
+                        </span>
+                    </div>
+                `;
+            });
+
+            html += '</div>';
+
+            html += `
+                <div class="cycle-info">
+                    <div class="cycle-stat">
+                        <span class="value">${wakeupTime}</span>
+                        <span class="label">目标起床时间</span>
+                    </div>
+                    <div style="color: var(--accent); font-size: 1.5rem;">→</div>
+                    <div class="cycle-stat">
+                        <span class="value">+${FALL_ASLEEP_TIME}min</span>
+                        <span class="label">平均入睡时间</span>
+                    </div>
+                </div>
+                <div class="info-banner" style="margin-top: 15px;">
+                    <span class="emoji">✨</span>
+                    建议选择 <strong>5个周期（7.5小时）</strong> 或 <strong>6个周期（9小时）</strong>。在周期末尾醒来更清醒。记得预留 <strong>15分钟</strong> 入睡时间。
+                </div>
+            `;
+
+            container.innerHTML = html;
+        }
+
+        function calculateWakeup() {
+            const bedtime = document.getElementById('bedtime-input').value;
+            const bedtimeMinutes = timeToMinutes(bedtime);
+            const container = document.getElementById('wakeup-results');
+
+            const cycles = [3, 4, 5, 6];
+            let html = '<div class="result-list">';
+
+            cycles.forEach((cycleCount, index) => {
+                const totalSleep = cycleCount * SLEEP_CYCLE + FALL_ASLEEP_TIME;
+                const wakeupMinutes = bedtimeMinutes + totalSleep;
+                const wakeup = formatTimeLabel(wakeupMinutes);
+                const sleepHours = (cycleCount * SLEEP_CYCLE / 60).toFixed(1);
+                const isRecommended = cycleCount === 5 || cycleCount === 4;
+
+                html += `
+                    <div class="result-item ${isRecommended ? 'recommended' : ''}">
+                        <span class="result-time">${wakeup}</span>
+                        <span class="result-info">
+                            ${cycleCount} 个周期 · ${sleepHours} 小时睡眠
+                        </span>
+                    </div>
+                `;
+            });
+
+            html += '</div>';
+
+            html += `
+                <div class="cycle-info">
+                    <div class="cycle-stat">
+                        <span class="value">${bedtime}</span>
+                        <span class="label">计划入睡时间</span>
+                    </div>
+                    <div style="color: var(--accent); font-size: 1.5rem;">+${FALL_ASLEEP_TIME}min →</div>
+                    <div class="cycle-stat">
+                        <span class="value">${FALL_ASLEEP_TIME}min</span>
+                        <span class="label">平均入睡时间</span>
+                    </div>
+                </div>
+                <div class="info-banner" style="margin-top: 15px;">
+                    <span class="emoji">✨</span>
+                    建议睡 <strong>5个周期（7.5小时）</strong> 或 <strong>4个周期（6小时）</strong>。在周期末尾（REM阶段）醒来感觉最精神。
+                </div>
+            `;
+
+            container.innerHTML = html;
+        }
+
+        calculateBedtime();
+    </script>
+</body>
+</html>
