@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>睡眠周期计算器 - Sleep Cycle Calculator</title>
+    <title>Sleep Cycle Calculator</title>
     <style>
         * {
             margin: 0;
@@ -85,7 +85,8 @@
 
         header {
             text-align: center;
-            margin-bottom: 50px;
+            margin-bottom: 40px;
+            position: relative;
         }
 
         header h1 {
@@ -102,6 +103,41 @@
         header p {
             color: var(--text-secondary);
             font-size: 1.05rem;
+        }
+
+        .lang-switcher {
+            position: absolute;
+            top: 0;
+            right: 0;
+            display: flex;
+            gap: 2px;
+            background: var(--bg-card);
+            border-radius: 10px;
+            padding: 2px;
+            border: 1px solid var(--border);
+        }
+
+        .lang-btn {
+            padding: 4px 12px;
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 600;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .lang-btn.active {
+            background: var(--accent);
+            color: white;
+        }
+
+        .lang-btn:hover:not(.active) {
+            color: var(--text-primary);
+            background: rgba(99, 102, 241, 0.15);
         }
 
         .tabs {
@@ -266,7 +302,6 @@
         }
 
         .result-item.recommended::before {
-            content: '推荐';
             position: absolute;
             top: 10px;
             right: 10px;
@@ -277,6 +312,9 @@
             font-size: 0.7rem;
             font-weight: 700;
         }
+
+        html.lang-en .result-item.recommended::before { content: 'Recommended'; }
+        html.lang-zh .result-item.recommended::before { content: '推荐'; }
 
         .result-time {
             font-size: 1.5rem;
@@ -463,8 +501,6 @@
             .moon { width: 50px; height: 50px; top: 30px; right: 20px; }
         }
     </style>
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1211746136352436"
-     crossorigin="anonymous"></script>
 </head>
 <body>
     <div class="stars" id="stars"></div>
@@ -472,26 +508,31 @@
 
     <div class="container">
         <header>
-            <h1>睡眠周期计算器</h1>
-            <p>基于 90 分钟睡眠周期，帮你找到最佳入睡和起床时间</p>
+            <h1 data-i18n="title">Sleep Cycle Calculator</h1>
+            <p data-i18n="subtitle">Based on 90-minute sleep cycles, find your optimal bedtimes and wake-up times</p>
+            <div class="lang-switcher">
+                <button class="lang-btn active" data-lang="en">EN</button>
+                <button class="lang-btn" data-lang="zh">中文</button>
+            </div>
         </header>
 
         <div class="tabs">
-            <button class="tab active" onclick="switchTab('bedtime')">💤 我几点睡？</button>
-            <button class="tab" onclick="switchTab('wakeup')">⏰ 我几点起？</button>
+            <button class="tab active" onclick="switchTab('bedtime')" data-i18n="tab_bedtime">💤 When to Sleep?</button>
+            <button class="tab" onclick="switchTab('wakeup')" data-i18n="tab_wakeup">⏰ When to Wake?</button>
         </div>
 
         <!-- Bedtime Calculator -->
         <div class="card" id="tab-bedtime">
             <div class="card-title">
-                <span class="icon">🌙</span> 我想在...起床，应该几点入睡？
+                <span class="icon">🌙</span>
+                <span data-i18n="bedtime_question">I want to wake up at... when should I go to bed?</span>
             </div>
             <div class="input-row">
                 <div class="input-group">
-                    <label>起床时间</label>
+                    <label data-i18n="label_wakeup_time">Wake-up Time</label>
                     <input type="time" id="wakeup-time" value="07:00">
                 </div>
-                <button class="btn-calculate" onclick="calculateBedtime()">计算就寝时间</button>
+                <button class="btn-calculate" onclick="calculateBedtime()" data-i18n="btn_calc_bedtime">Calculate Bedtimes</button>
             </div>
             <div class="results" id="bedtime-results"></div>
         </div>
@@ -499,15 +540,16 @@
         <!-- Wakeup Calculator -->
         <div class="card" id="tab-wakeup" style="display: none;">
             <div class="card-title">
-                <span class="icon">⏰</span> 如果我...入睡，应该几点起床？
+                <span class="icon">⏰</span>
+                <span data-i18n="wakeup_question">If I fall asleep at... when should I wake up?</span>
             </div>
             <div class="input-row">
                 <div class="input-group">
-                    <label>入睡时间</label>
+                    <label data-i18n="label_bedtime">Bedtime</label>
                     <input type="time" id="bedtime-input" value="23:00">
                 </div>
-                <button class="btn-now" onclick="setNow('bedtime-input')">🕐 现在</button>
-                <button class="btn-calculate" onclick="calculateWakeup()">计算起床时间</button>
+                <button class="btn-now" onclick="setNow('bedtime-input')" data-i18n="btn_now">🕐 Now</button>
+                <button class="btn-calculate" onclick="calculateWakeup()" data-i18n="btn_calc_wakeup">Calculate Wake-up Times</button>
             </div>
             <div class="results" id="wakeup-results"></div>
         </div>
@@ -515,91 +557,97 @@
         <!-- Sleep Cycles Visualization -->
         <div class="card">
             <div class="card-title">
-                <span class="icon">📊</span> 睡眠周期与质量
+                <span class="icon">📊</span>
+                <span data-i18n="cycles_title">Sleep Cycles & Quality</span>
             </div>
             <div class="sleep-quality">
                 <div class="quality-bar">
-                    <span class="bar-value" style="color: var(--success);">90分钟</span>
-                    <span class="bar-label">单个睡眠周期</span>
+                    <span class="bar-value" style="color: var(--success);" data-i18n="stat_cycle_len">90 min</span>
+                    <span class="bar-label" data-i18n="stat_per_cycle">Per Sleep Cycle</span>
                 </div>
                 <div class="quality-bar">
-                    <span class="bar-value" style="color: var(--accent-glow);">5-6个</span>
-                    <span class="bar-label">推荐周期数</span>
+                    <span class="bar-value" style="color: var(--accent-glow);" data-i18n="stat_rec_cycles">5–6 cycles</span>
+                    <span class="bar-label" data-i18n="stat_rec_cycles_label">Recommended Cycles</span>
                 </div>
                 <div class="quality-bar">
-                    <span class="bar-value" style="color: #c084fc;">15分钟</span>
-                    <span class="bar-label">平均入睡时间</span>
+                    <span class="bar-value" style="color: #c084fc;" data-i18n="stat_fall_asleep">15 min</span>
+                    <span class="bar-label" data-i18n="stat_avg_fall_asleep">Avg. Time to Fall Asleep</span>
                 </div>
                 <div class="quality-bar">
-                    <span class="bar-value" style="color: var(--warning);">7.5h / 9h</span>
-                    <span class="bar-label">推荐总睡眠</span>
+                    <span class="bar-value" style="color: var(--warning);" data-i18n="stat_rec_total">7.5h / 9h</span>
+                    <span class="bar-label" data-i18n="stat_rec_total_label">Recommended Total Sleep</span>
                 </div>
             </div>
 
             <div class="sleep-timeline" style="margin-top: 25px;">
-                <div class="cycle-block deep">浅</div>
+                <div class="cycle-block deep" data-i18n="phase_light">Light</div>
                 <div class="cycle-connector"></div>
-                <div class="cycle-block deep">深</div>
-                <div class="cycle-connector"></div>
-                <div class="cycle-block rem">REM</div>
-                <div class="cycle-connector"></div>
-                <div class="cycle-block deep">深</div>
+                <div class="cycle-block deep" data-i18n="phase_deep">Deep</div>
                 <div class="cycle-connector"></div>
                 <div class="cycle-block rem">REM</div>
                 <div class="cycle-connector"></div>
-                <div class="cycle-block light">浅</div>
+                <div class="cycle-block deep" data-i18n="phase_deep2">Deep</div>
+                <div class="cycle-connector"></div>
+                <div class="cycle-block rem">REM</div>
+                <div class="cycle-connector"></div>
+                <div class="cycle-block light" data-i18n="phase_light2">Light</div>
             </div>
             <div style="text-align: center; color: var(--text-secondary); font-size: 0.8rem; margin-top: 8px;">
-                周期 1 &nbsp;&nbsp;&nbsp; 周期 2 &nbsp;&nbsp;&nbsp; 周期 3 &nbsp;&nbsp;&nbsp; 周期 4 &nbsp;&nbsp;&nbsp; 周期 5（自然醒）
+                <span data-i18n="cycle_label_1">Cycle 1</span> &nbsp;&nbsp;&nbsp;
+                <span data-i18n="cycle_label_2">Cycle 2</span> &nbsp;&nbsp;&nbsp;
+                <span data-i18n="cycle_label_3">Cycle 3</span> &nbsp;&nbsp;&nbsp;
+                <span data-i18n="cycle_label_4">Cycle 4</span> &nbsp;&nbsp;&nbsp;
+                <span data-i18n="cycle_label_5">Cycle 5 (Natural Wake)</span>
             </div>
 
             <div class="info-banner">
                 <span class="emoji">💡</span>
-                在一轮睡眠周期的末尾（REM 阶段）醒来，人会感觉最清醒、最精神。如果在深睡眠阶段被叫醒，会感到昏沉不适。本计算器帮你找到最佳醒来时机。
+                <span data-i18n="info_rem">Waking at the end of a sleep cycle (REM stage) makes you feel the most refreshed and alert. Waking during deep sleep causes grogginess. This calculator helps you find the optimal wake time.</span>
             </div>
         </div>
 
         <!-- Tips -->
         <div class="card">
             <div class="card-title">
-                <span class="icon">🌟</span> 改善睡眠小贴士
+                <span class="icon">🌟</span>
+                <span data-i18n="tips_heading">Tips for Better Sleep</span>
             </div>
             <div class="tips-grid">
                 <div class="tip-card">
                     <div class="tip-icon">📱</div>
-                    <div class="tip-title">减少蓝光</div>
-                    <div class="tip-text">睡前1小时远离手机和电脑屏幕，帮助褪黑素分泌。</div>
+                    <div class="tip-title" data-i18n="tip1_title">Reduce Blue Light</div>
+                    <div class="tip-text" data-i18n="tip1_text">Avoid phones and computer screens 1 hour before bed to support melatonin production.</div>
                 </div>
                 <div class="tip-card">
                     <div class="tip-icon">🌡️</div>
-                    <div class="tip-title">适宜温度</div>
-                    <div class="tip-text">保持卧室 18-22°C，凉爽环境更易入睡。</div>
+                    <div class="tip-title" data-i18n="tip2_title">Optimal Temperature</div>
+                    <div class="tip-text" data-i18n="tip2_text">Keep your bedroom at 18–22°C. A cooler environment makes it easier to fall asleep.</div>
                 </div>
                 <div class="tip-card">
                     <div class="tip-icon">☕</div>
-                    <div class="tip-title">避免咖啡因</div>
-                    <div class="tip-text">下午2点后不再摄入咖啡因，确保夜晚顺利入睡。</div>
+                    <div class="tip-title" data-i18n="tip3_title">Avoid Caffeine</div>
+                    <div class="tip-text" data-i18n="tip3_text">Stop caffeine intake after 2 PM to ensure smooth sleep at night.</div>
                 </div>
                 <div class="tip-card">
                     <div class="tip-icon">🏃</div>
-                    <div class="tip-title">规律运动</div>
-                    <div class="tip-text">每天适度运动，但睡前3小时内避免剧烈运动。</div>
+                    <div class="tip-title" data-i18n="tip4_title">Regular Exercise</div>
+                    <div class="tip-text" data-i18n="tip4_text">Exercise moderately every day, but avoid intense workouts within 3 hours of bedtime.</div>
                 </div>
                 <div class="tip-card">
                     <div class="tip-icon">🧘</div>
-                    <div class="tip-title">放松仪式</div>
-                    <div class="tip-text">睡前冥想、深呼吸或阅读，帮助身心过渡到睡眠状态。</div>
+                    <div class="tip-title" data-i18n="tip5_title">Relaxation Ritual</div>
+                    <div class="tip-text" data-i18n="tip5_text">Meditate, breathe deeply, or read before bed to help your body and mind transition to sleep.</div>
                 </div>
                 <div class="tip-card">
                     <div class="tip-icon">⏰</div>
-                    <div class="tip-title">固定作息</div>
-                    <div class="tip-text">每天同一时间入睡和起床，稳定生物钟节律。</div>
+                    <div class="tip-title" data-i18n="tip6_title">Consistent Schedule</div>
+                    <div class="tip-text" data-i18n="tip6_text">Go to bed and wake up at the same time every day to stabilize your circadian rhythm.</div>
                 </div>
             </div>
         </div>
 
         <footer>
-            <p>基于 90 分钟睡眠周期理论 | 仅供参考，个体差异可能不同</p>
+            <p data-i18n="footer_disclaimer">Based on 90-minute sleep cycle theory | For reference only, individual differences may vary</p>
             <p style="margin-top: 5px; opacity: 0.6;">Sleep better, live better ✨</p>
         </footer>
     </div>
@@ -607,6 +655,157 @@
     <script>
         const SLEEP_CYCLE = 90;
         const FALL_ASLEEP_TIME = 15;
+
+        const I18N = {
+            en: {
+                title: "Sleep Cycle Calculator",
+                subtitle: "Based on 90-minute sleep cycles, find your optimal bedtimes and wake-up times",
+                tab_bedtime: "💤 When to Sleep?",
+                tab_wakeup: "⏰ When to Wake?",
+                bedtime_question: "I want to wake up at... when should I go to bed?",
+                wakeup_question: "If I fall asleep at... when should I wake up?",
+                label_wakeup_time: "Wake-up Time",
+                label_bedtime: "Bedtime",
+                btn_calc_bedtime: "Calculate Bedtimes",
+                btn_calc_wakeup: "Calculate Wake-up Times",
+                btn_now: "🕐 Now",
+                cycles_title: "Sleep Cycles & Quality",
+                stat_cycle_len: "90 min",
+                stat_per_cycle: "Per Sleep Cycle",
+                stat_rec_cycles: "5–6 cycles",
+                stat_rec_cycles_label: "Recommended Cycles",
+                stat_fall_asleep: "15 min",
+                stat_avg_fall_asleep: "Avg. Time to Fall Asleep",
+                stat_rec_total: "7.5h / 9h",
+                stat_rec_total_label: "Recommended Total Sleep",
+                phase_light: "Light",
+                phase_deep: "Deep",
+                phase_deep2: "Deep",
+                phase_light2: "Light",
+                cycle_label_1: "Cycle 1",
+                cycle_label_2: "Cycle 2",
+                cycle_label_3: "Cycle 3",
+                cycle_label_4: "Cycle 4",
+                cycle_label_5: "Cycle 5 (Natural Wake)",
+                info_rem: "Waking at the end of a sleep cycle (REM stage) makes you feel the most refreshed and alert. Waking during deep sleep causes grogginess. This calculator helps you find the optimal wake time.",
+                tips_heading: "Tips for Better Sleep",
+                tip1_title: "Reduce Blue Light",
+                tip1_text: "Avoid phones and computer screens 1 hour before bed to support melatonin production.",
+                tip2_title: "Optimal Temperature",
+                tip2_text: "Keep your bedroom at 18–22°C. A cooler environment makes it easier to fall asleep.",
+                tip3_title: "Avoid Caffeine",
+                tip3_text: "Stop caffeine intake after 2 PM to ensure smooth sleep at night.",
+                tip4_title: "Regular Exercise",
+                tip4_text: "Exercise moderately every day, but avoid intense workouts within 3 hours of bedtime.",
+                tip5_title: "Relaxation Ritual",
+                tip5_text: "Meditate, breathe deeply, or read before bed to help your body and mind transition to sleep.",
+                tip6_title: "Consistent Schedule",
+                tip6_text: "Go to bed and wake up at the same time every day to stabilize your circadian rhythm.",
+                footer_disclaimer: "Based on 90-minute sleep cycle theory | For reference only, individual differences may vary",
+                dyn_cycles: "cycles",
+                dyn_h_sleep: "h sleep",
+                dyn_target_wakeup: "Target Wake-up Time",
+                dyn_avg_fall_asleep: "Avg. Time to Fall Asleep",
+                dyn_planned_bedtime: "Planned Bedtime",
+                dyn_next_day: "(next day)",
+                dyn_bedtime_tip: "Recommended: <strong>5 cycles (7.5 h)</strong> or <strong>6 cycles (9 h)</strong>. Waking at the end of a cycle leaves you more refreshed. Remember to allow <strong>15 min</strong> to fall asleep.",
+                dyn_wakeup_tip: "Recommended: sleep <strong>5 cycles (7.5 h)</strong> or <strong>4 cycles (6 h)</strong>. Waking at the end of a cycle (REM stage) feels the most refreshed."
+            },
+            zh: {
+                title: "睡眠周期计算器",
+                subtitle: "基于 90 分钟睡眠周期，帮你找到最佳入睡和起床时间",
+                tab_bedtime: "💤 我几点睡？",
+                tab_wakeup: "⏰ 我几点起？",
+                bedtime_question: "我想在...起床，应该几点入睡？",
+                wakeup_question: "如果我...入睡，应该几点起床？",
+                label_wakeup_time: "起床时间",
+                label_bedtime: "入睡时间",
+                btn_calc_bedtime: "计算就寝时间",
+                btn_calc_wakeup: "计算起床时间",
+                btn_now: "🕐 现在",
+                cycles_title: "睡眠周期与质量",
+                stat_cycle_len: "90分钟",
+                stat_per_cycle: "单个睡眠周期",
+                stat_rec_cycles: "5-6个",
+                stat_rec_cycles_label: "推荐周期数",
+                stat_fall_asleep: "15分钟",
+                stat_avg_fall_asleep: "平均入睡时间",
+                stat_rec_total: "7.5h / 9h",
+                stat_rec_total_label: "推荐总睡眠",
+                phase_light: "浅",
+                phase_deep: "深",
+                phase_deep2: "深",
+                phase_light2: "浅",
+                cycle_label_1: "周期 1",
+                cycle_label_2: "周期 2",
+                cycle_label_3: "周期 3",
+                cycle_label_4: "周期 4",
+                cycle_label_5: "周期 5（自然醒）",
+                info_rem: "在一轮睡眠周期的末尾（REM 阶段）醒来，人会感觉最清醒、最精神。如果在深睡眠阶段被叫醒，会感到昏沉不适。本计算器帮你找到最佳醒来时机。",
+                tips_heading: "改善睡眠小贴士",
+                tip1_title: "减少蓝光",
+                tip1_text: "睡前1小时远离手机和电脑屏幕，帮助褪黑素分泌。",
+                tip2_title: "适宜温度",
+                tip2_text: "保持卧室 18-22°C，凉爽环境更易入睡。",
+                tip3_title: "避免咖啡因",
+                tip3_text: "下午2点后不再摄入咖啡因，确保夜晚顺利入睡。",
+                tip4_title: "规律运动",
+                tip4_text: "每天适度运动，但睡前3小时内避免剧烈运动。",
+                tip5_title: "放松仪式",
+                tip5_text: "睡前冥想、深呼吸或阅读，帮助身心过渡到睡眠状态。",
+                tip6_title: "固定作息",
+                tip6_text: "每天同一时间入睡和起床，稳定生物钟节律。",
+                footer_disclaimer: "基于 90 分钟睡眠周期理论 | 仅供参考，个体差异可能不同",
+                dyn_cycles: "个周期",
+                dyn_h_sleep: "小时睡眠",
+                dyn_target_wakeup: "目标起床时间",
+                dyn_avg_fall_asleep: "平均入睡时间",
+                dyn_planned_bedtime: "计划入睡时间",
+                dyn_next_day: "（次日）",
+                dyn_bedtime_tip: "建议选择 <strong>5个周期（7.5小时）</strong> 或 <strong>6个周期（9小时）</strong>。在周期末尾醒来更清醒。记得预留 <strong>15分钟</strong> 入睡时间。",
+                dyn_wakeup_tip: "建议睡 <strong>5个周期（7.5小时）</strong> 或 <strong>4个周期（6小时）</strong>。在周期末尾（REM阶段）醒来感觉最精神。"
+            }
+        };
+
+        let currentLang = 'en';
+
+        function t(key) {
+            return I18N[currentLang]?.[key] ?? I18N['en'][key] ?? key;
+        }
+
+        function setLanguage(lang) {
+            currentLang = lang;
+            localStorage.setItem('sleep-calc-lang', lang);
+
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.lang === lang);
+            });
+
+            document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+            document.documentElement.classList.remove('lang-en', 'lang-zh');
+            document.documentElement.classList.add(lang === 'zh' ? 'lang-zh' : 'lang-en');
+
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.dataset.i18n;
+                if (I18N[currentLang]?.[key]) {
+                    el.textContent = I18N[currentLang][key];
+                }
+            });
+
+            document.title = t('title');
+
+            const activeTab = document.querySelector('.tab.active');
+            if (activeTab) {
+                const tab = activeTab.textContent.includes('几点睡') || activeTab.textContent.includes('When to Sleep')
+                    ? 'bedtime' : 'wakeup';
+                if (tab === 'bedtime') calculateBedtime();
+                else calculateWakeup();
+            }
+        }
+
+        document.querySelectorAll('.lang-btn').forEach(btn => {
+            btn.addEventListener('click', () => setLanguage(btn.dataset.lang));
+        });
 
         function generateStars() {
             const container = document.getElementById('stars');
@@ -629,6 +828,8 @@
             document.getElementById('tab-bedtime').style.display = tab === 'bedtime' ? 'block' : 'none';
             document.getElementById('tab-wakeup').style.display = tab === 'wakeup' ? 'block' : 'none';
             document.querySelectorAll('.tab')[tab === 'bedtime' ? 0 : 1].classList.add('active');
+            if (tab === 'bedtime') calculateBedtime();
+            else calculateWakeup();
         }
 
         function setNow(inputId) {
@@ -653,7 +854,7 @@
         function formatTimeLabel(minutes) {
             const time = minutesToTime(minutes);
             const tomorrow = minutes >= 1440;
-            const dayLabel = tomorrow ? ' (次日)' : '';
+            const dayLabel = tomorrow ? ` ${t('dyn_next_day')}` : '';
             return time + dayLabel;
         }
 
@@ -665,7 +866,7 @@
             const cycles = [3, 4, 5, 6];
             let html = '<div class="result-list">';
 
-            cycles.forEach((cycleCount, index) => {
+            cycles.forEach((cycleCount) => {
                 const totalSleep = cycleCount * SLEEP_CYCLE + FALL_ASLEEP_TIME;
                 const bedtimeMinutes = wakeupMinutes - totalSleep;
                 const bedtime = formatTimeLabel(bedtimeMinutes);
@@ -676,7 +877,7 @@
                     <div class="result-item ${isRecommended ? 'recommended' : ''}">
                         <span class="result-time">${bedtime}</span>
                         <span class="result-info">
-                            ${cycleCount} 个周期 · ${sleepHours} 小时睡眠
+                            ${cycleCount} ${t('dyn_cycles')} · ${sleepHours} ${t('dyn_h_sleep')}
                         </span>
                     </div>
                 `;
@@ -688,17 +889,17 @@
                 <div class="cycle-info">
                     <div class="cycle-stat">
                         <span class="value">${wakeupTime}</span>
-                        <span class="label">目标起床时间</span>
+                        <span class="label">${t('dyn_target_wakeup')}</span>
                     </div>
                     <div style="color: var(--accent); font-size: 1.5rem;">→</div>
                     <div class="cycle-stat">
                         <span class="value">+${FALL_ASLEEP_TIME}min</span>
-                        <span class="label">平均入睡时间</span>
+                        <span class="label">${t('dyn_avg_fall_asleep')}</span>
                     </div>
                 </div>
                 <div class="info-banner" style="margin-top: 15px;">
                     <span class="emoji">✨</span>
-                    建议选择 <strong>5个周期（7.5小时）</strong> 或 <strong>6个周期（9小时）</strong>。在周期末尾醒来更清醒。记得预留 <strong>15分钟</strong> 入睡时间。
+                    ${t('dyn_bedtime_tip')}
                 </div>
             `;
 
@@ -713,7 +914,7 @@
             const cycles = [3, 4, 5, 6];
             let html = '<div class="result-list">';
 
-            cycles.forEach((cycleCount, index) => {
+            cycles.forEach((cycleCount) => {
                 const totalSleep = cycleCount * SLEEP_CYCLE + FALL_ASLEEP_TIME;
                 const wakeupMinutes = bedtimeMinutes + totalSleep;
                 const wakeup = formatTimeLabel(wakeupMinutes);
@@ -724,7 +925,7 @@
                     <div class="result-item ${isRecommended ? 'recommended' : ''}">
                         <span class="result-time">${wakeup}</span>
                         <span class="result-info">
-                            ${cycleCount} 个周期 · ${sleepHours} 小时睡眠
+                            ${cycleCount} ${t('dyn_cycles')} · ${sleepHours} ${t('dyn_h_sleep')}
                         </span>
                     </div>
                 `;
@@ -736,23 +937,25 @@
                 <div class="cycle-info">
                     <div class="cycle-stat">
                         <span class="value">${bedtime}</span>
-                        <span class="label">计划入睡时间</span>
+                        <span class="label">${t('dyn_planned_bedtime')}</span>
                     </div>
                     <div style="color: var(--accent); font-size: 1.5rem;">+${FALL_ASLEEP_TIME}min →</div>
                     <div class="cycle-stat">
                         <span class="value">${FALL_ASLEEP_TIME}min</span>
-                        <span class="label">平均入睡时间</span>
+                        <span class="label">${t('dyn_avg_fall_asleep')}</span>
                     </div>
                 </div>
                 <div class="info-banner" style="margin-top: 15px;">
                     <span class="emoji">✨</span>
-                    建议睡 <strong>5个周期（7.5小时）</strong> 或 <strong>4个周期（6小时）</strong>。在周期末尾（REM阶段）醒来感觉最精神。
+                    ${t('dyn_wakeup_tip')}
                 </div>
             `;
 
             container.innerHTML = html;
         }
 
+        const savedLang = localStorage.getItem('sleep-calc-lang') || 'en';
+        setLanguage(savedLang);
         calculateBedtime();
     </script>
 </body>
